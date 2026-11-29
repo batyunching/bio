@@ -26,6 +26,14 @@
         }
       }
     },
+    "bingo-b2ch1": {
+      "rooms": {
+        "$room": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        }
+      }
+    },
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
@@ -89,6 +97,42 @@
           "$sid": {
             ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
             ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['t','at']) && newData.child('t').isNumber() && newData.child('t').val() > 0.05 && newData.child('t').val() < 0.3"
+          }
+        }
+      },
+      "b2ch1-split": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch1-belt": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch1-pollen": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
           }
         }
       }

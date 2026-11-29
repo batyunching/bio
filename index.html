@@ -20,6 +20,8 @@
   .err{ color:var(--c-ng); font-weight:700; min-height:1.6em; margin-top:8px; }
   .chapters{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
   .chap{ text-decoration:none; border-top:8px solid var(--cc); display:flex; flex-direction:column; gap:8px; transition:transform .2s; }
+  .term-h{ margin:26px 0 12px; font-size:1.2rem; padding-left:12px; border-left:6px solid var(--c-muted, #888); }
+  #chapters .term-h:first-child{ margin-top:4px; }
   .chap:hover{ transform:translateY(-4px); }
   .chap .ic{ font-size:3rem; }
   .chap .no{ font-weight:900; color:var(--cc); }
@@ -114,7 +116,7 @@
   <!-- 章節選單 -->
   <section id="homeBox" class="hide">
     <div class="hero"><h2 id="hello">嗨！</h2><p style="margin:0">選擇要進入的學習網站：</p></div>
-    <div class="chapters" id="chapters"></div>
+    <div id="chapters"></div>
   </section>
 </main>
 
@@ -277,11 +279,16 @@
     var name = sid ? sid.split('-')[0] + ' 班 ' + parseInt(sid.split('-')[1], 10) + ' 號' : (teacher ? '老師' : u.email);
     $('who').textContent = (teacher ? '👩‍🏫 ' : '👤 ') + name + (admin ? '（管理人）' : '');
     $('hello').textContent = '嗨，' + name + '！';
-    $('chapters').innerHTML = PORTAL_CFG.CHAPTERS.map(function(c){
-      if(c.clay) return '<a class="card chap clay" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+(c.iconHtml||c.icon)+'</span><span class="tagline">CRAFT TOWN</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">進入手工小鎮 ▶</span></a>';
+    function chapCard(c){
+      if(c.clay) return '<a class="card chap clay" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+(c.iconHtml||c.icon)+'</span><span class="tagline">'+(c.tagline||'CRAFT TOWN')+'</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">'+(c.go||'進入手工小鎮 ▶')+'</span></a>';
       if(c.pixel) return '<a class="card chap px8" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+(c.iconHtml||c.icon)+'</span><span class="tagline">HOMEOSTASIS QUEST</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">進入恆定王國</span></a>';
       return '<a class="card chap" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+c.icon+'</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">進入學習網站 ▶</span></a>';
-    }).join('') + '<div class="card chap soon" style="--cc:#90A4AE"><span class="ic">📚</span><span class="no">更多章節</span><h3>製作中…</h3><small>老師完成新的章節後會出現在這裡</small></div>';
+    }
+    var soon = '<div class="card chap soon" style="--cc:#90A4AE"><span class="ic">📚</span><span class="no">更多章節</span><h3>製作中…</h3><small>老師完成新的章節後會出現在這裡</small></div>';
+    $('chapters').innerHTML = [['上','七年級上學期'],['下','七年級下學期']].map(function(t, i){
+      var list = PORTAL_CFG.CHAPTERS.filter(function(c){ return (c.term || '上') === t[0]; });
+      return '<h3 class="term-h">'+t[1]+'</h3><div class="chapters">' + list.map(chapCard).join('') + (i === 1 ? soon : '') + '</div>';
+    }).join('');
     ['who','outBtn'].forEach(function(id){ $(id).classList.remove('hide'); });
     $('pwBtn').classList.remove('hide');
     $('teacherBtn').classList.toggle('hide', !teacher);
