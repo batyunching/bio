@@ -40,6 +40,14 @@
   .chap.clay .tagline{ color:#3F9A55; font-size:.75rem; letter-spacing:.18em; font-weight:700; }
   .chap.px8{ background:#000; color:#F8F8F8; border:4px solid #F8F8F8; border-radius:10px; box-shadow:inset 0 0 0 3px #000, inset 0 0 0 5px #F8F8F8, 6px 6px 0 2px rgba(0,0,0,.35); font-family:'Cubic11', sans-serif; padding:18px 20px; -webkit-font-smoothing:none; }
   .chap.px8:hover{ transform:none; }
+  .chap.paper{ background:#FFFBF0; color:#3B2F2A; border:2.5px solid #3B2F2A; border-radius:10px; box-shadow:4px 5px 0 #3B2F2A; padding:18px 20px; position:relative; background-image:linear-gradient(#E8DFCB 1px, transparent 1px), linear-gradient(90deg, #E8DFCB 1px, transparent 1px); background-size:22px 22px; }
+  .chap.paper::before{ content:''; position:absolute; top:-10px; left:50%; width:84px; height:22px; margin-left:-42px; background:rgba(247,197,72,.8); transform:rotate(2deg); }
+  .chap.paper .ic svg{ display:block; }
+  .chap.paper .no{ color:#B8431F; font-weight:700; letter-spacing:.1em; }
+  .chap.paper h3{ color:#3B2F2A; }
+  .chap.paper small{ color:#7D6A5C; }
+  .chap.paper .go{ display:inline-block; background:#E8613C; color:#fff; border:2px solid #3B2F2A; border-radius:8px; padding:4px 14px; box-shadow:0 3px 0 #3B2F2A; font-weight:700; }
+  .chap.paper .tagline{ color:#B8431F; font-size:.75rem; letter-spacing:.18em; font-weight:700; }
   .chap.px8 .ic svg{ image-rendering:pixelated; display:block; }
   .chap.px8 .no{ color:#F8D030; font-weight:400; letter-spacing:.1em; }
   .chap.px8 h3{ color:#F8F8F8; font-weight:400; }
@@ -281,6 +289,7 @@
     $('hello').textContent = '嗨，' + name + '！';
     function chapCard(c){
       if(c.clay) return '<a class="card chap clay" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+(c.iconHtml||c.icon)+'</span><span class="tagline">'+(c.tagline||'CRAFT TOWN')+'</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">'+(c.go||'進入手工小鎮 ▶')+'</span></a>';
+      if(c.paper) return '<a class="card chap paper" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+(c.iconHtml||c.icon)+'</span><span class="tagline">'+(c.tagline||'PAPER THEATER')+'</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">'+(c.go||'進入學習網站 ▶')+'</span></a>';
       if(c.pixel) return '<a class="card chap px8" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+(c.iconHtml||c.icon)+'</span><span class="tagline">HOMEOSTASIS QUEST</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">進入恆定王國</span></a>';
       return '<a class="card chap" style="--cc:'+c.color+'" href="'+c.url+'"><span class="ic">'+c.icon+'</span><span class="no">'+c.no+'</span><h3>'+esc(c.title)+'</h3><small>'+esc(c.units)+'</small><span class="go">進入學習網站 ▶</span></a>';
     }

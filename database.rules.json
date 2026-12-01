@@ -34,6 +34,14 @@
         }
       }
     },
+    "bingo-b2ch3": {
+      "rooms": {
+        "$room": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        }
+      }
+    },
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
@@ -125,6 +133,66 @@
         }
       },
       "b2ch1-pollen": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch3-keyrun": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch3-sticker": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch3-casting": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch3-popup": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch3-shadow": {
         "$cls": {
           ".read": "auth != null",
           ".indexOn": [
