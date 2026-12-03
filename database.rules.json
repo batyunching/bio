@@ -203,6 +203,77 @@
             ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
           }
         }
+      },
+      "b2ch5-sort": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch5-tiger": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch5-pond": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch5-border": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      },
+      "b2ch5-council": {
+        "$cls": {
+          ".read": "auth != null",
+          ".indexOn": [
+            "s"
+          ],
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.hasChildren(['s','at']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 9999"
+          }
+        }
+      }
+    },
+    "polls-b2ch5": {
+      "$poll": {
+        "$cls": {
+          ".read": "auth != null",
+          "$sid": {
+            ".write": "auth != null && auth.token.email === $sid + '@student.bio'",
+            ".validate": "$sid.beginsWith($cls + '-') && newData.isString() && newData.val().length < 40"
+          }
+        }
       }
     }
   }
