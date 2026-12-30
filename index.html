@@ -149,7 +149,7 @@
       </div>
     </div>
   </div>
-<script src="js/portal-common.js"></script>
+<script src="js/portal-common.js?v=20261230"></script>
 <script>
 (function(){
   'use strict';
@@ -167,6 +167,16 @@
     });
   });
   try{ var last = localStorage.getItem('bio_lastClass'); if(last) $('cls').value = last; }catch(e){}
+  // 掃登入卡的 QR code（網址 #c=班級&s=座號）：自動填好班級和座號，學生只要輸入密碼
+  var card = null;
+  (function(){
+    var h = new URLSearchParams(location.hash.slice(1)), c = normClass(h.get('c')), s = parseInt(h.get('s'), 10);
+    if(!validClass(c) || !(s > 0 && s < 100)) return;
+    card = { sid:sidOf(c, s), name:c + ' 班 ' + s + ' 號' };
+    $('cls').value = c; $('seat').value = s;
+    history.replaceState(null, '', location.pathname + location.search);
+  })();
+  window.addEventListener('hashchange', function(){ if(/[#&]c=/.test(location.hash)) location.reload(); });
 
   $('stuForm').addEventListener('submit', function(e){
     e.preventDefault(); $('err').textContent = '';
@@ -313,9 +323,12 @@
     if(!u || u.isAnonymous){
       ['who','outBtn','pwBtn','teacherBtn','homeBox'].forEach(function(id){ $(id).classList.add('hide'); });
       $('loginBox').classList.remove('hide');
+      if(card) $('pw').focus();
       if(u && u.isAnonymous) auth.signOut();
       return;
     }
+    var cur = sidFromEmail(u.email), scanned = card; card = null;
+    if(scanned && cur && cur !== scanned.sid && confirm('這台裝置目前登入的是 ' + cur.split('-')[0] + ' 班 ' + parseInt(cur.split('-')[1], 10) + ' 號。\n要登出，改用 ' + scanned.name + ' 登入嗎？')){ card = scanned; auth.signOut(); return; }
     if(next){ location.replace(next); return; }
     getRoles(u.uid).then(function(r){ renderHome(u, r.teacher, r.admin); });
   });

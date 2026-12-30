@@ -7,9 +7,11 @@
 | 檔案 | 用途 |
 | --- | --- |
 | `index.html` | 總入口：學生／老師登入、章節選單、學生改密碼 |
-| `teacher.html` | 老師工具：批次建立學生帳號、列印帳號小紙條、學習進度總覽 |
+| `teacher.html` | 老師工具：批次建立學生帳號、列印 QR code 登入卡、還原學生密碼、學習進度總覽 |
 | `js/account.js` | **各章共用的帳號程式**（登入檢查、雲端進度同步、右下角「總目錄／登出」） |
 | `js/portal-common.js` | 總入口的設定；**以後新增章節，在 `CHAPTERS` 加一筆** |
+| `js/qrcode.js` | 產生 QR code 的程式（qrcode-generator，MIT 授權） |
+| `apps-script/` | 還原學生密碼的 Google Apps Script（部署後把網址填到 `js/portal-common.js` 的 `RESET_URL`） |
 | `database.rules.json` | 要貼到 Firebase 的資料庫規則 |
 
 ---
@@ -38,7 +40,7 @@
 
 9. 打開 https://batyunching.github.io/bio/ →「老師登入」→ 右上角「老師工具」。
 10. ① 輸入班級、座號範圍 →「建立帳號」。
-11. ② 選班級 →「列印帳號小紙條」，剪下來發給學生。
+11. ② 選班級 →「列印 QR code 登入卡」，剪下來發給學生。
 
 ---
 
@@ -63,7 +65,7 @@
 
 ## 常見問題
 
-- **學生忘記密碼**：Firebase 主控台 → Authentication → 搜尋 `班級-座號@student.bio` → 刪除帳戶 → 到老師工具 ① 只重建這一位。學習進度存在「班級-座號」底下，會保留。
+- **學生忘記密碼**：老師工具 ② →「顯示清單」→ 該生的「🔑 還原密碼」（要先部署 `apps-script/`）。還沒部署時：Firebase 主控台 → Authentication → 搜尋 `班級-座號@student.bio` → 刪除帳戶 → 到老師工具 ① 只重建這一位。學習進度存在「班級-座號」底下，會保留。
 - **一次建立很多帳號出現「嘗試太多次」**：Firebase 限制同一個網路短時間內建立的帳號數量，等 1 小時後再建立剩下的座號。
 - **在自己電腦直接雙擊開檔案**：不會要求登入，方便備課；只有放在 batyunching.github.io 上才會啟用帳號系統。
 - **新增章節**：新章節網站的 `<head>` 加上
@@ -79,3 +81,17 @@
 4. 忘記密碼：老師登入頁按「忘記密碼？」，一樣會收到設定密碼的信。
 
 信件內容可在 Firebase 主控台 → Authentication → 範本（Templates）→ 密碼重設，把語言改成「中文（台灣）」並修改文字。
+
+
+## 啟用「🔑 還原密碼」（只要做一次，免費、不用綁信用卡）
+
+瀏覽器不能直接改別人的密碼，所以需要一支放在 Google Apps Script 的小程式。請用 **Firebase 專案擁有者**的 Google 帳號操作：
+
+1. 打開 https://script.google.com/ →「新專案」（New project）。
+2. 左側齒輪「專案設定」（Project Settings）→ 勾選「在編輯器中顯示 appsscript.json 資訊清單檔案」（Show "appsscript.json" manifest file in editor）。
+3. 左側「編輯器」（Editor）：把 `程式碼.gs`（Code.gs）的內容全部換成 `apps-script/Code.gs`；把 `appsscript.json` 的內容全部換成 `apps-script/appsscript.json`；存檔。
+4. 上方函式選「檢查設定」→「執行」（Run）→ 依畫面授權。下方記錄出現「✅ 設定正確」才繼續。
+5. 右上「部署」（Deploy）→「新增部署作業」（New deployment）→ 類型選「網頁應用程式」（Web app）→ 執行身分「我」（Me）、存取權「所有人」（Anyone）→「部署」。
+6. 複製結尾是 `/exec` 的網址，填到 `js/portal-common.js` 的 `RESET_URL`。
+
+安全：網址公開沒有關係。程式每次都會向 Firebase 確認登入者身分，只有該班負責老師或管理人能還原，學生不行。

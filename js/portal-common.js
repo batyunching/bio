@@ -1,6 +1,8 @@
 /* 總入口共用：Firebase 初始化、帳號格式、小工具 */
 var PORTAL_CFG = {
   DOMAIN: '@student.bio',
+  SITE: 'https://batyunching.github.io/bio/',
+  RESET_URL: '', // 還原學生密碼用的 Apps Script 網址（https://script.google.com/macros/s/…/exec）；空白＝不顯示還原按鈕
   CONFIG: {
     apiKey: "AIzaSyDJqzPBj9Byeda1GOj79sHWXZiDpqQnygs",
     authDomain: "bio-ch2-bingo.firebaseapp.com",
