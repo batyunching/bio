@@ -25,9 +25,15 @@
   .role.admin{ background:#263238; color:#fff; } .role.teacher{ background:#E3F2FD; color:#1565C0; }
   .admin-card{ border:3px solid #263238; }
   #printArea{ display:none; }
+  .pick{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .pick label{ font-weight:400; border:2px solid var(--c-line); border-radius:10px; padding:6px 12px; background:#fff; cursor:pointer; }
+  .pick label:has(input:checked){ border-color:#43a047; background:#e8f5e9; }
+  .small{ min-height:40px; padding:4px 14px; font-size:.95rem; }
   @media print{
     body > *:not(#printArea){ display:none !important; }
-    #printArea{ display:grid !important; grid-template-columns:1fr 1fr; gap:0; }
+    #printArea{ display:block !important; }
+    .sheet{ display:grid; grid-template-columns:1fr 1fr; gap:0; }
+    .sheet + .sheet{ break-before:page; page-break-before:always; }
     .slip{ border:1px dashed #999; padding:10px 12px; font-size:12pt; line-height:1.45; page-break-inside:avoid; break-inside:avoid; display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .slip .t{ color:#3949AB; font-weight:700; font-size:11pt; } .slip .n{ font-size:19pt; font-weight:900; line-height:1.3; }
     .slip b{ font-size:14pt; } .slip small{ font-size:9pt; color:#444; }
@@ -86,13 +92,16 @@
 
     <section class="card">
       <h2>② 帳號清單與列印登入卡</h2>
+      <p style="margin:0"><b>勾選班級（可以選很多班）</b></p>
+      <div class="pick" id="lQuick"></div>
+      <div class="pick" id="lPick" role="group" aria-label="勾選班級"></div>
+      <p id="lSum" class="mut" aria-live="polite" style="margin:0 0 10px"></p>
       <div class="form">
-        <div><label for="lCls">班級</label><select id="lCls"></select></div>
         <button class="btn ghost" id="lLoad">📋 顯示清單</button>
         <button class="btn ghost" id="lCopy">📄 複製（可貼到 Excel）</button>
         <button class="btn" id="lPrint">🖨️ 列印 QR code 登入卡</button>
       </div>
-      <p class="mut" style="margin-bottom:0">清單只顯示「初始密碼」。學生自己改過密碼的，會顯示「已自行修改」。登入卡上的 QR code 掃描後會打開網站，並自動填好班級和座號，學生只要輸入密碼（QR code 裡沒有密碼）。</p>
+      <p class="mut" style="margin-bottom:0">一次列印多班時，每一班會從新的一頁開始。清單只顯示「初始密碼」。學生自己改過密碼的，會顯示「已自行修改」。登入卡上的 QR code 掃描後會打開網站，並自動填好班級和座號，學生只要輸入密碼（QR code 裡沒有密碼）。</p>
       <div id="lOut"></div>
     </section>
 
@@ -104,7 +113,7 @@
 
     <section class="card">
       <h2>④ 忘記密碼怎麼辦？</h2>
-      <p id="fgNew" class="hide"><b>學生忘記密碼</b>：到 ② 選班級、按「📋 顯示清單」，在該學生那一列按「🔑 還原密碼」，密碼就會變回老師當初發的初始密碼。任課老師可以還原自己班的學生，管理人可以還原所有學生。學習進度不受影響。</p>
+      <p id="fgNew" class="hide"><b>學生忘記密碼</b>：到 ② 勾選班級、按「📋 顯示清單」，在該學生那一列按「🔑 還原密碼」，密碼就會變回老師當初發的初始密碼。任課老師可以還原自己班的學生，管理人可以還原所有學生。學習進度不受影響。</p>
       <p id="fgOld"><b>學生忘記密碼</b>：請管理人在 Firebase 主控台刪除該學生帳號（<code>班級-座號@student.bio</code>），再由任課老師用 ① 只重建這一位（例如座號從 5 到 5）。學習進度存在「班級-座號」底下，會保留。</p>
       <p style="margin-bottom:0"><b>老師忘記密碼</b>：在總入口「老師登入」按「忘記密碼？」，重設信會寄到你的電子郵件。登入後也可以按「🔑 改密碼」。</p>
     </section>
@@ -222,9 +231,9 @@
     }).then(function(){
       var keys = Object.keys(scope).sort();
       var opts = keys.map(function(c){ return '<option value="'+esc(c)+'">'+esc(c)+' 班</option>'; }).join('') || '<option value="">（還沒有班級）</option>';
-      var lv = $('lCls').value, pv = $('pCls').value;
-      $('lCls').innerHTML = opts; $('pCls').innerHTML = opts;
-      if(scope[lv]) $('lCls').value = lv; if(scope[pv]) $('pCls').value = pv;
+      var pv = $('pCls').value;
+      renderPick(picked()); $('pCls').innerHTML = opts;
+      if(scope[pv]) $('pCls').value = pv;
       if(roles.admin) renderAdmin();
     }).catch(function(e){ alert('讀取資料失敗：' + authMsg(e)); });
   }
@@ -281,10 +290,10 @@
         });
       }, Promise.resolve());
     }).then(function(){
-      log('<b>完成：新建立 ' + made + ' 個帳號。</b>到 ② 選 ' + cls + ' 班，可以列印登入卡。');
+      log('<b>完成：新建立 ' + made + ' 個帳號。</b>到 ② 勾選 ' + cls + ' 班，可以列印登入卡。');
     }).catch(function(e){ log('<span class="ng">' + esc(e && e.code ? authMsg(e) : (e && e.message) || e) + '</span>'); })
       .then(function(){ $('createBtn').disabled = false; $('stopBtn').classList.add('hide'); return reload(); })
-      .then(function(){ if(scope[cls]){ $('lCls').value = cls; $('pCls').value = cls; } });
+      .then(function(){ if(scope[cls]){ renderPick([cls]); $('pCls').value = cls; } });
   });
 
   /* ---------- ①-2 匯入名單 ---------- */
@@ -394,7 +403,7 @@
             .then(function(){ return sleep(350); });
         });
       }, Promise.resolve());
-    }).then(function(){ ilog('<b>' + (stopFlag ? '已停止' : '完成') + '：新建立 ' + made + ' 個帳號。</b>到 ② 選班級，可以列印登入卡（含姓名）。'); })
+    }).then(function(){ ilog('<b>' + (stopFlag ? '已停止' : '完成') + '：新建立 ' + made + ' 個帳號。</b>到 ② 勾選班級，可以列印登入卡（含姓名）。'); })
       .catch(function(e){ ilog('<span class="ng">' + esc(e && e.code ? authMsg(e) : (e && e.message) || e) + '</span>'); })
       .then(function(){ $('iBtn').disabled = false; $('iStop').classList.add('hide'); return reload(); });
   });
@@ -408,10 +417,41 @@
     });
   }
   $('fgNew').classList.toggle('hide', !PORTAL_CFG.RESET_URL); $('fgOld').classList.toggle('hide', !!PORTAL_CFG.RESET_URL);
-  $('lLoad').addEventListener('click', function(){ showList($('lCls').value); });
-  function showList(cls){
+  /* 勾選班級：顯示清單、複製、列印都用這裡勾的班 */
+  function picked(){ return Array.prototype.map.call($('lPick').querySelectorAll('input:checked'), function(x){ return x.value; }); }
+  function gradeOf(c){ var m = c.match(/^([1-9])\d\d$/); return m ? m[1] : ''; }
+  function renderPick(sel){
+    var keys = Object.keys(scope).sort(), g = {};
+    keys.forEach(function(c){ if(gradeOf(c)) g[gradeOf(c)] = 1; });
+    $('lQuick').innerHTML = keys.length ? Object.keys(g).sort().map(function(x){ return '<button type="button" class="btn ghost small" data-pick="' + x + '">全選 ' + ('一二三四五六七八九'[x - 1]) + '年級</button>'; }).join('') +
+      '<button type="button" class="btn ghost small" data-pick="all">全選所有班級</button><button type="button" class="btn ghost small" data-pick="none">全部取消</button>' : '';
+    $('lPick').innerHTML = keys.map(function(c){ return '<label><input type="checkbox" value="' + esc(c) + '"' + (sel.indexOf(c) >= 0 ? ' checked' : '') + '> <b>' + esc(c) + '</b> 班 <span class="mut">' + Object.keys(scope[c].students).length + ' 人</span></label>'; }).join('') || '<span class="mut">（還沒有班級）</span>';
+    pickSum();
+  }
+  function pickSum(){
+    var p = picked(), n = 0, pages = 0;
+    p.forEach(function(c){ var k = Object.keys(scope[c].students).length; n += k; pages += Math.ceil(k / 10); });
+    $('lSum').textContent = p.length ? '已選 ' + p.length + ' 班，共 ' + n + ' 張登入卡，大約 ' + pages + ' 頁。' : '還沒有勾選班級。';
+  }
+  $('lPick').addEventListener('change', pickSum);
+  $('lQuick').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]'); if(!b) return; var v = b.getAttribute('data-pick');
+    $('lPick').querySelectorAll('input').forEach(function(x){ x.checked = v === 'all' || (v !== 'none' && (x.checked || gradeOf(x.value) === v)); });
+    pickSum();
+  });
+  /* 取出勾選且有帳號的班；沒有的話提醒並回傳 null */
+  function pickedOrWarn(){
+    var p = picked(); if(!p.length){ alert('請先勾選班級。'); return null; }
+    var has = p.filter(function(c){ return classRows(c).length; });
+    if(!has.length){ alert('勾選的班級還沒有學生帳號。'); return null; }
+    return has;
+  }
+  var shown = [];
+  $('lLoad').addEventListener('click', function(){ var p = pickedOrWarn(); if(p) showList(p); });
+  function showList(list){ shown = list; $('lOut').innerHTML = list.map(function(c){ return (list.length > 1 ? '<h3 style="margin:18px 0 0">' + esc(c) + ' 班</h3>' : '') + listHtml(c); }).join(''); }
+  function listHtml(cls){
     var rows = classRows(cls);
-    $('lOut').innerHTML = rows.length ? '<table class="list"><tr><th>班級</th><th>座號</th><th>姓名</th><th>登入時輸入</th><th>密碼</th>' + (PORTAL_CFG.RESET_URL ? '<th>忘記密碼</th>' : '') + '</tr>' + rows.map(function(r){ return '<tr><td>'+esc(cls)+'</td><td>'+r.seat+'</td><td>'+esc(r.name)+'</td><td>班級 '+esc(cls)+'・座號 '+r.seat+'</td><td>'+esc(r.pw)+'</td>' + (PORTAL_CFG.RESET_URL ? '<td><button class="btn ghost" data-reset="'+esc(r.sid)+'" data-cls="'+esc(cls)+'">🔑 還原密碼</button></td>' : '') + '</tr>'; }).join('') + '</table>' : '<p class="mut">這個班還沒有帳號。</p>';
+    return rows.length ? '<table class="list"><tr><th>班級</th><th>座號</th><th>姓名</th><th>登入時輸入</th><th>密碼</th>' + (PORTAL_CFG.RESET_URL ? '<th>忘記密碼</th>' : '') + '</tr>' + rows.map(function(r){ return '<tr><td>'+esc(cls)+'</td><td>'+r.seat+'</td><td>'+esc(r.name)+'</td><td>班級 '+esc(cls)+'・座號 '+r.seat+'</td><td>'+esc(r.pw)+'</td>' + (PORTAL_CFG.RESET_URL ? '<td><button class="btn ghost" data-reset="'+esc(r.sid)+'" data-cls="'+esc(cls)+'">🔑 還原密碼</button></td>' : '') + '</tr>'; }).join('') + '</table>' : '<p class="mut">這個班還沒有帳號。</p>';
   }
   /* 還原密碼：由 Apps Script 驗證老師身分後，把學生密碼改回初始密碼（程式在 apps-script/） */
   $('lOut').addEventListener('click', function(e){
@@ -426,27 +466,26 @@
     }).then(function(res){ return res.json(); }).then(function(o){
       if(!o.ok) throw new Error(o.error);
       alert('✅ 已還原「' + who + '」的密碼。\n\n密碼：' + o.pw + '\n\n請告訴學生用這組密碼登入。' + (o.saved ? '' : '\n（清單沒有更新成功，請先記下這組密碼。）'));
-      return reload().then(function(){ showList(cls); });
+      return reload().then(function(){ showList(shown); });
     }).catch(function(er){
       alert('還原失敗：' + (er instanceof TypeError || er instanceof SyntaxError ? '連不上還原密碼的服務，請確認網路後再試。' : authMsg(er)));
       b.disabled = false; b.textContent = '🔑 還原密碼';
     });
   });
   $('lCopy').addEventListener('click', function(){
-    var cls = $('lCls').value, rows = classRows(cls);
-    var txt = '班級\t座號\t姓名\t密碼\n' + rows.map(function(r){ return cls + '\t' + r.seat + '\t' + r.name + '\t' + r.pw; }).join('\n');
+    var p = pickedOrWarn(); if(!p) return;
+    var txt = '班級\t座號\t姓名\t密碼\n' + p.map(function(cls){ return classRows(cls).map(function(r){ return cls + '\t' + r.seat + '\t' + r.name + '\t' + r.pw; }).join('\n'); }).join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function(){ alert('已複製，可以直接貼到 Excel 或 Google 試算表。'); }, function(){ prompt('請全選複製：', txt); });
   });
   $('lPrint').addEventListener('click', function(){
-    var cls = $('lCls').value, rows = classRows(cls);
-    if(!rows.length){ alert('這個班還沒有帳號。'); return; }
-    function qr(seat){ var q = qrcode(0, 'M'); q.addData(PORTAL_CFG.SITE + '#c=' + cls + '&s=' + seat); q.make(); return q.createSvgTag({ cellSize:4, margin:8, scalable:true }); }
-    $('printArea').innerHTML = rows.map(function(r){
+    var p = pickedOrWarn(); if(!p) return;
+    function qr(cls, seat){ var q = qrcode(0, 'M'); q.addData(PORTAL_CFG.SITE + '#c=' + cls + '&s=' + seat); q.make(); return q.createSvgTag({ cellSize:4, margin:8, scalable:true }); }
+    $('printArea').innerHTML = p.map(function(cls){ return '<div class="sheet">' + classRows(cls).map(function(r){
       return '<div class="slip"><div><div class="t">🧬 生物學習網站 登入卡</div>' + (r.name ? '<div class="n">' + esc(r.name) + '</div>' : '') +
         '<div>班級 <b>' + esc(cls) + '</b>　座號 <b>' + r.seat + '</b></div><div>密碼 <b>' + esc(r.pw) + '</b></div>' +
-        '<small>batyunching.github.io/bio/<br>請保管好密碼，用完共用平板記得登出。</small></div>' +
-        '<div class="qr">' + qr(r.seat) + '<small>掃我登入</small></div></div>';
-    }).join('');
+        '<small>batyunching.github.io/bio/<br>請保管好密碼，用完記得登出。</small></div>' +
+        '<div class="qr">' + qr(cls, r.seat) + '<small>掃我登入</small></div></div>';
+    }).join('') + '</div>'; }).join('');
     window.print();
   });
 
